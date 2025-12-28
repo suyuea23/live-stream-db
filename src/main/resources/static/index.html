@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>直播平台 - 首页</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        .nav-link {color: #fff !important;margin: 0 10px;}
+        .live-card {transition: transform 0.3s;cursor: pointer;}
+        .live-card:hover {transform: scale(1.02);}
+        .anchor-avatar {width: 60px;height: 60px;border-radius: 50%;object-fit: cover;border: 2px solid #ff6700;}
+        footer {background-color: #212529;color: #fff;padding: 20px 0;margin-top: 50px;}
+    </style>
+</head>
+<body>
+<!-- 导航栏（略，和之前一致） -->
+<nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top">
+    <!-- 内容和之前一致 -->
+</nav>
+
+<!-- 热门直播列表（动态渲染） -->
+<div class="container mt-5">
+    <h3 class="mb-4"><<i class="bi bi-fire text-danger"></i> 热门直播</h3>
+    <div class="row g-4" id="liveListContainer">
+        <!-- 动态生成的直播卡片 -->
+    </div>
+</div>
+
+<script>
+    // 页面加载完成后请求直播列表
+    window.onload = function() {
+        // 请求后端直播列表接口
+        axios.get("/api/live/hotList")
+            .then(response => {
+                const liveRooms = response.data.data;
+                const container = document.getElementById("liveListContainer");
+
+                // 遍历直播数据，生成卡片
+                liveRooms.forEach(room => {
+                    // 同时请求主播信息（根据anchor_id）
+                    axios.get("/api/user/anchorInfo?anchorId=" + room.anchorId)
+                        .then(anchorRes => {
+                            const anchor = anchorRes.data.data;
+                            // 动态拼接卡片HTML
+                            const cardHtml = `
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="card live-card h-100">
+                                            <img src="https://picsum.photos/400/225?random=${room.roomId}" class="card-img-top" alt="直播封面">
+                                            <div class="card-body">
+                                                <h5 class="card-title">${room.title}</h5>
+                                                <p class="card-text text-muted">主播：${anchor.nickname}</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="badge bg-danger">${room.status === 2 ? '直播中' : '未开播'}</span>
+                                                    <span><<i class="bi bi-eye"></</i> ${room.onlineCount}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            container.innerHTML += cardHtml;
+                        })
+                        .catch(error => console.error("获取主播信息失败：", error));
+                });
+            })
+            .catch(error => console.error("获取直播列表失败：", error));
+    }
+</script>
+</body>
+</html>

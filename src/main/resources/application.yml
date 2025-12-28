@@ -1,0 +1,29 @@
+# 服务器配置
+server:
+  port: 8080
+
+# 数据库连接配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://39.108.137.157:3306/livestream?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+    username: root
+    password: a5dfd74d597ab294
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.live.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+# SpringDoc OpenAPI 配置（添加这一部分）
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: true
