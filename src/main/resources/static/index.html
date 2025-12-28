@@ -8,28 +8,172 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        .nav-link {color: #fff !important;margin: 0 10px;}
-        .live-card {transition: transform 0.3s;cursor: pointer;}
-        .live-card:hover {transform: scale(1.02);}
-        .anchor-avatar {width: 60px;height: 60px;border-radius: 50%;object-fit: cover;border: 2px solid #ff6700;}
-        footer {background-color: #212529;color: #fff;padding: 20px 0;margin-top: 50px;}
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-link {
+            color: #fff !important;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+        .nav-link:hover {
+            color: #ffc107 !important;
+            transform: translateY(-2px);
+        }
+        .hero-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .live-card {
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+        .live-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        .live-cover {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .live-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .anchor-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .anchor-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            min-height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ff6700;
+            flex-shrink: 0;
+        }
+        .anchor-name {
+            flex: 1;
+            min-width: 0;
+        }
+        .stats-icon {
+            color: #6c757d;
+            margin-right: 5px;
+        }
+        footer {
+            background: rgba(33, 37, 41, 0.95);
+            color: #fff;
+            border-radius: 15px 15px 0 0;
+        }
+        .footer-text {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .footer-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            padding: 3px 0;
+            transition: color 0.3s;
+        }
+        .footer-link:hover {
+            color: #fff;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #fff;
+        }
+        .section-title {
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
     </style>
 </head>
 <body>
-<!-- 导航栏（略，和之前一致） -->
-<nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top">
-    <!-- 内容和之前一致 -->
-</nav>
 
-<!-- 热门直播列表（动态渲染） -->
-<div class="container mt-5">
-    <h3 class="mb-4"><<i class="bi bi-fire text-danger"></i> 热门直播</h3>
-    <div class="row g-4" id="liveListContainer">
-        <!-- 动态生成的直播卡片 -->
+<!-- 导入页头 -->
+<div id="header-container"></div>
+
+<!-- Hero Section -->
+<div class="container">
+    <div class="hero-section text-center">
+        <h1 class="display-4 text-gradient">
+            <i class="bi bi-broadcast-pin"></i> 欢迎来到直播平台
+        </h1>
+        <p class="lead text-muted mt-3">发现精彩内容，与主播实时互动</p>
+        <div class="mt-4">
+            <button class="btn btn-primary btn-lg me-2">
+                <i class="bi bi-search"></i> 搜索直播
+            </button>
+            <button class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-plus-circle"></i> 开始直播
+            </button>
+        </div>
     </div>
 </div>
 
+<!-- 热门直播列表 -->
+<div class="container mt-4">
+    <h3 class="section-title">
+        <i class="bi bi-fire text-warning"></i> 热门直播
+    </h3>
+    <div class="row g-4" id="liveListContainer">
+        <div class="loading">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <p class="mt-3">正在加载精彩直播...</p>
+        </div>
+    </div>
+</div>
+
+<!-- 导入页脚 -->
+<div id="footer-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    // 加载页头页脚
+    function loadComponent(url, containerId) {
+        fetch(url)
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById(containerId).innerHTML = data;
+            })
+            .catch(error => console.error('加载组件失败:', error));
+    }
+
+    // 页面加载时导入页头和页尾
+    loadComponent('/header.html', 'header-container');
+    loadComponent('/footer.html', 'footer-container');
     // 页面加载完成后请求直播列表
     window.onload = function() {
         // 请求后端直播列表接口
@@ -37,35 +181,111 @@
             .then(response => {
                 const liveRooms = response.data.data;
                 const container = document.getElementById("liveListContainer");
+                
+                // 清空加载提示
+                container.innerHTML = '';
+                
+                if (!liveRooms || liveRooms.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center text-white">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-3">暂无直播间</p>
+                        </div>
+                    `;
+                    return;
+                }
 
                 // 遍历直播数据，生成卡片
-                liveRooms.forEach(room => {
+                liveRooms.forEach((room, index) => {
                     // 同时请求主播信息（根据anchor_id）
                     axios.get("/api/user/anchorInfo?anchorId=" + room.anchorId)
                         .then(anchorRes => {
                             const anchor = anchorRes.data.data;
+                            const statusText = room.status === 2 ? '直播中' : '未开播';
+                            const statusClass = room.status === 2 ? 'bg-danger' : 'bg-secondary';
+                            
                             // 动态拼接卡片HTML
                             const cardHtml = `
-                                    <div class="col-md-3 col-sm-6">
-                                        <div class="card live-card h-100">
-                                            <img src="https://picsum.photos/400/225?random=${room.roomId}" class="card-img-top" alt="直播封面">
-                                            <div class="card-body">
-                                                <h5 class="card-title">${room.title}</h5>
-                                                <p class="card-text text-muted">主播：${anchor.nickname}</p>
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <span class="badge bg-danger">${room.status === 2 ? '直播中' : '未开播'}</span>
-                                                    <span><<i class="bi bi-eye"></</i> ${room.onlineCount}</span>
+                                <div class="col-lg-3 col-md-4 col-sm-6">
+                                    <div class="card live-card h-100" onclick="window.location.href='#room-${room.roomId}'">
+                                        <div class="position-relative">
+                                            <img src="https://picsum.photos/400/300?random=${room.roomId}" 
+                                                 class="card-img-top" alt="${room.title}">
+                                            <span class="live-badge badge ${statusClass}">
+                                                <i class="bi bi-circle-fill" style="font-size: 8px;"></i> ${statusText}
+                                            </span>
+                                        </div>
+                                        <div class="card-body">
+                                            <h5 class="card-title text-truncate" title="${room.title}">
+                                                ${room.title}
+                                            </h5>
+                                            <div class="anchor-info">
+                                                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(anchor.nickname)}&background=random&size=80" 
+                                                     class="anchor-avatar" alt="${anchor.nickname}">
+                                                <div class="anchor-name">
+                                                    <p class="mb-0 fw-bold text-truncate">
+                                                        ${anchor.nickname}
+                                                    </p>
+                                                    <small class="text-muted">ID: ${anchor.userId}</small>
                                                 </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                                <span class="text-muted">
+                                                    <i class="bi bi-eye stats-icon"></i>${room.onlineCount || 0}
+                                                </span>
+                                                <span class="text-muted">
+                                                    <i class="bi bi-heart stats-icon"></i>${Math.floor(Math.random() * 1000)}
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
-                                `;
+                                </div>
+                            `;
                             container.innerHTML += cardHtml;
                         })
-                        .catch(error => console.error("获取主播信息失败：", error));
+                        .catch(error => {
+                            console.error("获取主播信息失败：", error);
+                            // 如果获取主播信息失败，显示默认信息
+                            const cardHtml = `
+                                <div class="col-lg-3 col-md-4 col-sm-6">
+                                    <div class="card live-card h-100">
+                                        <div class="position-relative">
+                                            <img src="https://picsum.photos/400/300?random=${room.roomId}" 
+                                                 class="card-img-top live-cover" alt="${room.title}">
+                                            <span class="live-badge badge ${room.status === 2 ? 'bg-danger' : 'bg-secondary'}">
+                                                <i class="bi bi-circle-fill" style="font-size: 8px;"></i> 
+                                                ${room.status === 2 ? '直播中' : '未开播'}
+                                            </span>
+                                        </div>
+                                        <div class="card-body">
+                                            <h5 class="card-title text-truncate">${room.title}</h5>
+                                            <p class="text-muted">主播ID: ${room.anchorId}</p>
+                                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                                <span class="text-muted">
+                                                    <i class="bi bi-eye stats-icon"></i>${room.onlineCount || 0}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            container.innerHTML += cardHtml;
+                        });
                 });
             })
-            .catch(error => console.error("获取直播列表失败：", error));
+            .catch(error => {
+                console.error("获取直播列表失败：", error);
+                const container = document.getElementById("liveListContainer");
+                container.innerHTML = `
+                    <div class="col-12 text-center text-white">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 3rem;"></i>
+                        <p class="mt-3">加载失败，请刷新页面重试</p>
+                        <button class="btn btn-light" onclick="location.reload()">
+                            <i class="bi bi-arrow-clockwise"></i> 刷新页面
+                        </button>
+                    </div>
+                `;
+            });
     }
 </script>
 </body>

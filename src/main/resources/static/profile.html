@@ -8,17 +8,67 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        .sidebar {background-color: #f8f9fa;padding: 20px;border-radius: 8px;}
-        .user-avatar {width: 100px;height: 100px;border-radius: 50%;object-fit: cover;border: 3px solid #ff6700;}
-        .nav-pills .nav-link.active {background-color: #dc3545;}
-        .balance-card {background: linear-gradient(135deg, #ff6700, #ff8a33);color: #fff;border-radius: 8px;padding: 20px;}
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        .sidebar {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ff6700;
+        }
+        .nav-pills .nav-link.active {
+            background-color: #dc3545;
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #ff6700, #ff8a33);
+            color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+        }
+        footer {
+            background: rgba(33, 37, 41, 0.95);
+            color: #fff;
+            border-radius: 15px 15px 0 0;
+        }
+        .footer-text {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .footer-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            padding: 3px 0;
+            transition: color 0.3s;
+        }
+        .footer-link:hover {
+            color: #fff;
+        }
     </style>
 </head>
 <body>
-<!-- 导航栏（略，和之前一致） -->
-<nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top">
-    <!-- 内容和之前一致 -->
-</nav>
+
+<!-- 导入页头 -->
+<div id="header-container"></div>
 
 <!-- 个人中心主体 -->
 <div class="container mt-4">
@@ -33,7 +83,7 @@
                 </div>
                 <!-- 虚拟币余额（动态） -->
                 <div class="balance-card mb-4 text-center">
-                    <h5><<i class="bi bi-coin"></i> 虚拟币余额</h5>
+                    <h5><i class="bi bi-coin"></i> 虚拟币余额</h5>
                     <h3 id="userBalance">加载中...</h3>
                     <button class="btn btn-light btn-sm mt-2">充值</button>
                 </div>
@@ -47,7 +97,7 @@
                 <div class="tab-pane fade show active" id="info">
                     <div class="card">
                         <div class="card-header bg-danger text-white">
-                            <h5 class="mb-0"><<i class="bi bi-person"></i> 个人信息</h5>
+                            <h5 class="mb-0"><i class="bi bi-person"></i> 个人信息</h5>
                         </div>
                         <div class="card-body" id="userInfoForm">
                             <!-- 动态生成表单 -->
@@ -59,17 +109,17 @@
                 <div class="tab-pane fade" id="gift">
                     <div class="card">
                         <div class="card-header bg-danger text-white">
-                            <h5 class="mb-0"><<i class="bi bi-gift"></i> 我的礼物记录</h5>
+                            <h5 class="mb-0"><i class="bi bi-gift"></i> 我的礼物记录</h5>
                         </div>
                         <div class="card-body">
                             <table class="table table-hover">
                                 <thead>
                                 <tr>
-                                    <<th>礼物名称</th>
-                                    <<th>赠送主播</th>
-                                    <<th>数量</th>
-                                    <<th>消耗虚拟币</th>
-                                    <<th>赠送时间</th>
+                                    <th>礼物名称</th>
+                                    <th>赠送主播</th>
+                                    <th>数量</th>
+                                    <th>消耗虚拟币</th>
+                                    <th>赠送时间</th>
                                 </tr>
                                 </thead>
                                 <tbody id="giftRecordTable">
@@ -83,6 +133,25 @@
         </div>
     </div>
 </div>
+
+<!-- 导入页脚 -->
+<div id="footer-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 加载页头页脚
+    function loadComponent(url, containerId) {
+        fetch(url)
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById(containerId).innerHTML = data;
+            })
+            .catch(error => console.error('加载组件失败:', error));
+    }
+
+    // 页面加载时导入页头和页尾
+    loadComponent('/header.html', 'header-container');
+    loadComponent('/footer.html', 'footer-container');
 
 <script>
     // 假设当前登录用户的user_id是9（对应数据库中chofeng用户，实际应从登录态获取）

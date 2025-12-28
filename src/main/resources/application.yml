@@ -10,12 +10,16 @@ spring:
     username: root
     password: a5dfd74d597ab294
 
-# MyBatis配置
-mybatis:
+# MyBatis-Plus配置
+mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: com.live.entity
   configuration:
     map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
 
 # SpringDoc OpenAPI 配置（添加这一部分）
 springdoc:
